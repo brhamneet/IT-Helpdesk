@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ t.id }} · IT Helpdesk{% endblock %}
+{% block body %}
+<p><a class="back-link" href="{{ url_for('index') }}">← Back to tickets</a></p>
+<div class="page-heading ticket-heading">
+  <div><p class="eyebrow">TICKET #{{ t.id }}</p><h1>{{ t.title }}</h1></div>
+  <span class="priority priority-{{ t.priority|lower }}">{{ t.priority }} priority</span>
+</div>
+<section class="panel ticket-meta">
+  <div><span class="meta-label">Status</span><strong>{{ t.status }}</strong></div>
+  <div><span class="meta-label">Category</span><strong>{{ t.category }}</strong></div>
+  <div><span class="meta-label">Requester</span><strong>{{ t.requester }}</strong></div>
+  <div><span class="meta-label">Assigned to</span><strong>{{ t.agent or "Unassigned" }}</strong></div>
+  <div><span class="meta-label">Created (UTC)</span><strong>{{ t.created_at }}</strong></div>
+</section>
+<section class="panel">
+  <h2>Issue description</h2>
+  <div class="message-body">{{ t.description }}</div>
+</section>
+{% if is_agent %}
+<section class="panel">
+  <h2>Manage ticket</h2>
+  <form method="post" class="manage-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div><label for="status">Status</label><select id="status" name="status">{% for s in STATUSES %}<option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div><label for="priority">Priority</label><select id="priority" name="priority">{% for p in PRIORITIES %}<option value="{{ p }}" {% if t.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div><label for="agent_id">Assigned agent</label><select id="agent_id" name="agent_id"><option value="">Unassigned</option>{% for a in agents %}<option value="{{ a.id }}" {% if t.agent_id == a.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></div>
+    <button class="button" type="submit">Save changes</button>
+  </form>
+</section>
+{% endif %}
+<section class="panel">
+  <h2>Conversation <span class="muted">({{ comments|length }})</span></h2>
+  {% for c in comments %}
+    <article class="comment">
+      <div class="comment-heading"><strong>{{ c.name }}</strong><time>{{ c.created_at }} UTC</time></div>
+      <div class="message-body">{{ c.body }}</div>
+    </article>
+  {% else %}<p class="muted">No comments yet.</p>{% endfor %}
+  <form method="post" class="form-stack comment-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="comment">Add a comment</label>
+    <textarea id="comment" name="comment" rows="4" maxlength="5000" required placeholder="Write an update or ask a question…"></textarea>
+    <button class="button" type="submit">Post comment</button>
+  </form>
+</section>
+{% endblock %}

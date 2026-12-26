@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create account" if register else "Log in" }} · IT Helpdesk{% endblock %}
+{% block body %}
+<section class="panel auth-panel">
+  <h1>{{ "Create employee account" if register else "Welcome back" }}</h1>
+  <p class="muted">{{ "Register to raise and track support requests." if register else "Log in to view your support tickets." }}</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if register %}
+      <label for="name">Full name</label>
+      <input id="name" name="name" maxlength="80" autocomplete="name" required>
+    {% endif %}
+    <label for="email">Email address</label>
+    <input id="email" type="email" name="email" maxlength="254" autocomplete="email" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" minlength="10"
+           autocomplete="{{ 'new-password' if register else 'current-password' }}" required>
+    {% if register %}<small class="muted">Use at least 10 characters.</small>{% endif %}
+    <button class="button" type="submit">{{ "Create account" if register else "Log in" }}</button>
+  </form>
+  <p class="switch-auth">
+    <a href="{{ url_for('login' if register else 'register') }}">
+      {{ "Already have an account? Log in" if register else "New here? Create an account" }}
+    </a>
+  </p>
+</section>
+{% endblock %}
